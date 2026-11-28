@@ -1,0 +1,237 @@
+@import url("https://use.typekit.net/nor0yls.css");
+
+:root {
+	--primary-color: #006bb5;
+	--gray-color: #eee;
+	--text-color: #000;
+	--surface-color: #fff;
+	--heading-color: #333;
+	--muted-text-color: #666;
+	--title-color: #7e7e7e;
+	--card-border-color: #dadada;
+	--table-border-color: #cfcfcf;
+	--table-divider-color: #d8d8d8;
+	--hero-overlay-color: rgba(255, 255, 255, 0.2);
+	--status-green: #28c840;
+	--status-yellow: #f5b400;
+	--status-red: #e53935;
+	--status-maintenance-blue: #0879d1;
+	--primary-font: "forma-djr-banner", sans-serif;
+	--secondary-font: "inter-18pt", sans-serif;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: var(--surface-color);
+	color: var(--text-color);
+}
+
+.page-contents {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	width: 100%;
+}
+
+.status-layout {
+	width: min(900px, calc(100% - 48px));
+	margin: 0 auto;
+}
+
+.hero-stack {
+	padding-bottom: 32px;
+}
+
+.brand-row {
+	padding-top: 16px;
+	margin-bottom: 32px;
+}
+
+.hero-stack > header {
+	position: sticky;
+	top: 16px;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	width: 100%;
+	height: 150px;
+	box-sizing: border-box;
+	padding: 0 24px;
+	border: 1px solid var(--card-border-color);
+	border-radius: 20px;
+	background:
+		linear-gradient(var(--hero-overlay-color), var(--hero-overlay-color)),
+		var(--banner-background-image) center / cover no-repeat;
+}
+
+.header-inner {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 24px;
+	width: 100%;
+	max-width: none;
+	margin: 0 auto;
+}
+
+.logo {
+	height: 20px;
+	flex-shrink: 0;
+}
+
+.tagline h1 {
+	margin: 0;
+	font-family: var(--primary-font);
+	letter-spacing: 0.04em;
+	font-size: 40px;
+	font-weight: 300;
+	color: var(--title-color);
+}
+
+.secondary-card {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	min-height: 100%;
+	padding: 24px 24px 36px;
+	border: 1px solid var(--card-border-color);
+	border-radius: 20px;
+	box-sizing: border-box;
+	background: var(--surface-color);
+}
+
+.status-dashboard {
+	width: 100%;
+	min-width: 0;
+	font-family: var(--secondary-font);
+}
+
+.status-region {
+	margin-top: 18px;
+}
+
+.status-region:first-child {
+	margin-top: 0;
+}
+
+.status-region h2 {
+	margin: 0;
+	padding: 0 0 8px;
+	color: var(--heading-color);
+	font-family: var(--secondary-font);
+	font-size: 20px;
+	font-weight: 500;
+}
+
+.status-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 20px;
+	margin: 0 0 16px;
+	padding: 0;
+	list-style: none;
+	color: var(--muted-text-color);
+	font-size: 13px;
+}
+
+.status-legend li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.status-services {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid var(--table-border-color);
+	border-radius: 8px;
+	list-style: none;
+}
+
+.status-services li {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 38px;
+	padding: 7px 12px;
+	border-top: 1px solid var(--table-divider-color);
+	color: var(--heading-color);
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.status-services li:nth-child(-n + 2) {
+	border-top: 0;
+}
+
+.status-services li:nth-child(odd) {
+	border-right: 1px solid var(--table-border-color);
+}
+
+.status-dot {
+	display: inline-block;
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+}
+
+.status-dot.green {
+	background: var(--status-green);
+}
+
+.status-dot.yellow {
+	background: var(--status-yellow);
+}
+
+.status-dot.red {
+	background: var(--status-red);
+}
+
+.status-dot.maintenance {
+	background: var(--status-maintenance-blue);
+}
+
+.status-footnote {
+	width: min(900px, calc(100% - 48px));
+	margin: 14px auto 48px;
+	color: var(--muted-text-color);
+	font-size: 13px;
+	font-family: var(--secondary-font);
+	line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+	.status-services {
+		grid-template-columns: 1fr;
+	}
+
+	.status-services li,
+	.status-services li:nth-child(-n + 2) {
+		border-top: 1px solid var(--table-divider-color);
+		border-right: 0;
+	}
+
+	.status-services li:first-child {
+		border-top: 0;
+	}
+
+	.tagline h1 {
+		font-size: 22px;
+	}
+}

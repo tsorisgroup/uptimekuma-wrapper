@@ -1,0 +1,22 @@
+{
+	"name": "tsoris-group-status-page",
+	"type": "module",
+	"version": "1.0.0",
+	"engines": {
+		"node": ">=22.12.0"
+	},
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro build && astro preview",
+		"astro": "astro",
+		"deploy": "astro build && wrangler deploy"
+	},
+	"dependencies": {
+		"@astrojs/cloudflare": "^14.1.4",
+		"astro": "^7.1.3"
+	},
+	"devDependencies": {
+		"wrangler": "^4.114.0"
+	}
+}

@@ -1,0 +1,187 @@
+---
+import '../styles/status.css';
+import { loadStatusTracking } from '../lib/status-tracking.js';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store, max-age=0');
+
+const bannerBackgroundImageUrl = import.meta.env.BANNER_BACKGROUND_IMAGE_URL;
+if (!bannerBackgroundImageUrl?.trim()) {
+	throw new Error('BANNER_BACKGROUND_IMAGE_URL must be set in the environment');
+}
+const bannerBackgroundImage = new URL(bannerBackgroundImageUrl);
+if (bannerBackgroundImage.protocol !== 'https:') {
+	throw new Error('BANNER_BACKGROUND_IMAGE_URL must use HTTPS');
+}
+
+const tsorisLogoUrl = import.meta.env.TSORIS_LOGO_URL;
+if (!tsorisLogoUrl?.trim()) {
+	throw new Error('TSORIS_LOGO_URL must be set in the environment');
+}
+const tsorisLogo = new URL(tsorisLogoUrl);
+if (tsorisLogo.protocol !== 'https:') {
+	throw new Error('TSORIS_LOGO_URL must use HTTPS');
+}
+
+const { monitors, refreshIntervalSeconds } = await loadStatusTracking();
+const hasActiveMaintenance = monitors.some((monitor) => monitor.latest?.status === 3);
+const hasActiveOutage = monitors.some((monitor) => monitor.latest?.status === 0);
+const monitorDisplayNames = new Map([
+	['Cooper Tsoris Website', 'tsoris.com'],
+	['Corporate Website', 'corp.tsoris.com'],
+]);
+const websiteMonitors = monitors
+	.filter((monitor) => monitor.group === 'Websites')
+	.map((monitor) => ({ ...monitor, name: monitorDisplayNames.get(monitor.name) ?? monitor.name }))
+	.sort((first, second) => {
+		const priority = (name: string) =>
+			name === 'tsoris.com' ? 0 : name === 'corp.tsoris.com' ? 1 : 2;
+		return priority(first.name) - priority(second.name);
+	});
+const serviceMonitors = monitors.filter(
+	(monitor) => monitor.group !== 'Websites' && monitor.group !== 'US-EAST',
+);
+const usEastMonitors = monitors.filter((monitor) => monitor.group === 'US-EAST');
+
+function statusColor(code: number | undefined) {
+	if (code === 1) return 'green';
+	if (code === 0) return 'red';
+	if (code === 3) return 'maintenance';
+	return 'yellow';
+}
+
+function statusLabel(code: number | undefined) {
+	if (code === 1) return 'Operational';
+	if (code === 0) return 'Outage';
+	if (code === 2) return 'Checking';
+	if (code === 3) return 'Operational';
+	return 'No recent data';
+}
+
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="description" content="Live status for Tsoris Group services" />
+		<title>System Status | Tsoris Group</title>
+	</head>
+	<body>
+		<div class="page-contents">
+			<div class="status-layout">
+				<div class="brand-row">
+					<a href="https://tsoris.com" aria-label="Tsoris Group home">
+						<img class="logo" src={tsorisLogo.href} alt="Tsoris Group Logo" />
+					</a>
+				</div>
+				<div class="hero-stack">
+					<header style={`--banner-background-image: url("${bannerBackgroundImage.href}")`}>
+						<div class="header-inner">
+							<div class="tagline">
+								<h1>System Status</h1>
+							</div>
+						</div>
+					</header>
+				</div>
+
+				<div class="status-page-card">
+					<div class="secondary-card">
+						<main class="status-dashboard" data-refresh-seconds={refreshIntervalSeconds}>
+							{(hasActiveMaintenance || hasActiveOutage) && (
+								<ul class="status-legend" aria-label="Active status legend">
+									{hasActiveMaintenance && (
+										<li>
+											<span class="status-dot maintenance" aria-hidden="true"></span>
+											<span>Maintenance</span>
+										</li>
+									)}
+									{hasActiveOutage && (
+										<li>
+											<span class="status-dot red" aria-hidden="true"></span>
+											<span>Outage</span>
+										</li>
+									)}
+								</ul>
+							)}
+							<section class="status-region" aria-labelledby="websites-title">
+								<h2 id="websites-title">Websites</h2>
+								<ul class="status-services" aria-label="Website status">
+									{websiteMonitors.map((monitor) => {
+										const color = statusColor(monitor.latest?.status);
+										const label = statusLabel(monitor.latest?.status);
+										return (
+											<li>
+												<span class={`status-dot ${color}`} role="img" aria-label={`${monitor.name}: ${label}`} title={label}></span>
+												<span>{monitor.name}</span>
+											</li>
+										);
+									})}
+								</ul>
+							</section>
+
+							<section class="status-region" aria-labelledby="services-title">
+								<h2 id="services-title">Services</h2>
+								<ul class="status-services" aria-label="Service status">
+									{serviceMonitors.map((monitor) => {
+										const color = statusColor(monitor.latest?.status);
+										const label = statusLabel(monitor.latest?.status);
+										return (
+											<li>
+												<span class={`status-dot ${color}`} role="img" aria-label={`${monitor.name}: ${label}`} title={label}></span>
+												<span>{monitor.name}</span>
+											</li>
+										);
+									})}
+								</ul>
+							</section>
+
+							{usEastMonitors.length > 0 && (
+								<section class="status-region" aria-labelledby="us-east-title">
+									<h2 id="us-east-title">Servers</h2>
+									<ul class="status-services" aria-label="Servers monitor status">
+										{usEastMonitors.map((monitor) => {
+											const color = statusColor(monitor.latest?.status);
+											const label = statusLabel(monitor.latest?.status);
+											return (
+												<li>
+													<span class={`status-dot ${color}`} role="img" aria-label={`${monitor.name}: ${label}`} title={`${label}`}></span>
+													<span>US EAST {monitor.name}</span>
+												</li>
+											);
+										})}
+									</ul>
+								</section>
+							)}
+						</main>
+					</div>
+				</div>
+			</div>
+
+			<time class="status-footnote" id="status-updated-at" datetime={new Date().toISOString()}>
+				Last updated
+			</time>
+		</div>
+		<script>
+			const updatedAt = document.querySelector<HTMLTimeElement>('#status-updated-at');
+			if (updatedAt) {
+				const timestamp = new Date(updatedAt.dateTime);
+				if (!Number.isNaN(timestamp.getTime())) {
+					updatedAt.textContent = `Last updated ${timestamp.toLocaleTimeString([], {
+						hour: 'numeric',
+						minute: '2-digit',
+					})}`;
+				}
+			}
+
+			const dashboard = document.querySelector<HTMLElement>('.status-dashboard');
+			const refreshSeconds = Number(dashboard?.dataset.refreshSeconds);
+			if (Number.isFinite(refreshSeconds) && refreshSeconds > 0) {
+				window.setTimeout(() => window.location.reload(), refreshSeconds * 1000);
+			}
+
+		</script>
+	</body>
+</html>
