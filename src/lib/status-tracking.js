@@ -47,8 +47,10 @@ function isHeartbeatData(value) {
 	);
 }
 
-export async function loadStatusTracking() {
-	const configuredBaseUrl = import.meta.env.STATUS_PAGE_API_BASE_URL;
+/**
+ * @param {string | undefined} configuredBaseUrl
+ */
+export async function loadStatusTracking(configuredBaseUrl) {
 	if (!configuredBaseUrl?.trim()) {
 		throw new Error('STATUS_PAGE_API_BASE_URL must be set in the environment');
 	}

@@ -4,11 +4,16 @@
 	"compatibility_flags": ["global_fetch_strictly_public"],
 	"name": "tsoris-status-page",
 	"main": "@astrojs/cloudflare/entrypoints/server",
+	"vars": {
+		"STATUS_PAGE_API_BASE_URL": "https://internal-status.tsoris.com/api/status-page",
+		"BANNER_BACKGROUND_IMAGE_URL": "https://cdn.tsor.is/web/help-center-hero.png",
+		"TSORIS_LOGO_URL": "https://cdn.tsor.is/web/tsoris-blue.png"
+	},
 	"assets": {
 		"directory": "./dist/client",
 		"binding": "ASSETS"
 	},
 	"observability": {
 		"enabled": true
-	}
+	},
 }

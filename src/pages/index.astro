@@ -1,11 +1,13 @@
 ---
 import '../styles/status.css';
+import { env } from 'cloudflare:workers';
 import { loadStatusTracking } from '../lib/status-tracking.js';
 
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'no-store, max-age=0');
 
-const bannerBackgroundImageUrl = import.meta.env.BANNER_BACKGROUND_IMAGE_URL;
+const bannerBackgroundImageUrl =
+	env.BANNER_BACKGROUND_IMAGE_URL ?? import.meta.env.BANNER_BACKGROUND_IMAGE_URL;
 if (!bannerBackgroundImageUrl?.trim()) {
 	throw new Error('BANNER_BACKGROUND_IMAGE_URL must be set in the environment');
 }
@@ -14,7 +16,7 @@ if (bannerBackgroundImage.protocol !== 'https:') {
 	throw new Error('BANNER_BACKGROUND_IMAGE_URL must use HTTPS');
 }
 
-const tsorisLogoUrl = import.meta.env.TSORIS_LOGO_URL;
+const tsorisLogoUrl = env.TSORIS_LOGO_URL ?? import.meta.env.TSORIS_LOGO_URL;
 if (!tsorisLogoUrl?.trim()) {
 	throw new Error('TSORIS_LOGO_URL must be set in the environment');
 }
@@ -23,7 +25,9 @@ if (tsorisLogo.protocol !== 'https:') {
 	throw new Error('TSORIS_LOGO_URL must use HTTPS');
 }
 
-const { monitors, refreshIntervalSeconds } = await loadStatusTracking();
+const { monitors, refreshIntervalSeconds } = await loadStatusTracking(
+	env.STATUS_PAGE_API_BASE_URL ?? import.meta.env.STATUS_PAGE_API_BASE_URL,
+);
 const hasActiveMaintenance = monitors.some((monitor) => monitor.latest?.status === 3);
 const hasActiveOutage = monitors.some((monitor) => monitor.latest?.status === 0);
 const monitorDisplayNames = new Map([
