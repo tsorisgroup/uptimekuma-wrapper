@@ -232,6 +232,14 @@ body {
 	}
 
 	.tagline h1 {
-		font-size: 22px;
+		font-size: 32px;
+	}
+
+	.hero-stack > header {
+		background-position: left;
+	}
+	
+	.brand-row {
+		padding-top: 32px;
 	}
 }
