@@ -6,8 +6,10 @@
  *
  * @typedef {{ id: number, name: string }} Monitor
  * @typedef {{ status: number, time: string }} Heartbeat
+ * @typedef {{ title: string, content?: string | null, style?: string, createdDate?: string | null, lastUpdatedDate?: string | null }} Incident
+ * @typedef {{ id: number, title: string, description: string | null, active: boolean, status: string, dateRange?: string[], timezoneOffset?: string }} Maintenance
  * @typedef {{ autoRefreshInterval?: number }} StatusPageConfig
- * @typedef {{ config?: StatusPageConfig, publicGroupList: { name: string, monitorList: Monitor[] }[] }} StatusPage
+ * @typedef {{ config?: StatusPageConfig, publicGroupList: { name: string, monitorList: Monitor[] }[], maintenanceList?: Maintenance[], incidents?: Incident[] }} StatusPage
  * @typedef {{ heartbeatList: Record<string, Heartbeat[]> }} HeartbeatData
  * @typedef {Monitor & { group: string, latest?: Heartbeat }} TrackedMonitor
  */
@@ -33,7 +35,43 @@ function isStatusPage(value) {
 			isRecord(monitor) && typeof monitor.id === 'number' && typeof monitor.name === 'string'
 		)
 	);
-	return validGroups && validRefreshInterval;
+	const validMaintenanceList = value.maintenanceList === undefined ||
+		(Array.isArray(value.maintenanceList) &&
+			value.maintenanceList.every((maintenance) =>
+				isRecord(maintenance) &&
+				typeof maintenance.id === 'number' &&
+				typeof maintenance.title === 'string' &&
+				(typeof maintenance.description === 'string' || maintenance.description === null) &&
+				typeof maintenance.active === 'boolean' &&
+				typeof maintenance.status === 'string'
+			));
+	const validIncidents = value.incidents === undefined ||
+		(Array.isArray(value.incidents) &&
+			value.incidents.every((incident) =>
+				isRecord(incident) &&
+				typeof incident.title === 'string' &&
+				(incident.content === undefined ||
+					typeof incident.content === 'string' ||
+					incident.content === null) &&
+				(incident.createdDate === undefined ||
+					typeof incident.createdDate === 'string' ||
+					incident.createdDate === null) &&
+				(incident.lastUpdatedDate === undefined ||
+					typeof incident.lastUpdatedDate === 'string' ||
+					incident.lastUpdatedDate === null) &&
+				(incident.style === undefined || typeof incident.style === 'string')
+			));
+	const validMaintenanceDates = value.maintenanceList === undefined ||
+		(Array.isArray(value.maintenanceList) &&
+			value.maintenanceList.every((maintenance) =>
+				isRecord(maintenance) &&
+				(maintenance.dateRange === undefined ||
+					(Array.isArray(maintenance.dateRange) &&
+						maintenance.dateRange.every((date) => typeof date === 'string'))) &&
+				(maintenance.timezoneOffset === undefined ||
+					typeof maintenance.timezoneOffset === 'string')
+			));
+	return validGroups && validRefreshInterval && validMaintenanceList && validMaintenanceDates && validIncidents;
 }
 
 /** @param {unknown} value @returns {value is HeartbeatData} */
@@ -85,6 +123,10 @@ export async function loadStatusTracking(configuredBaseUrl) {
 
 	return {
 		monitors,
+		issues: statusJson.incidents ?? [],
+		maintenanceMessages: (statusJson.maintenanceList ?? []).filter(
+			(maintenance) => maintenance.active && maintenance.status === 'under-maintenance',
+		),
 		refreshIntervalSeconds: Math.max(30, statusJson.config?.autoRefreshInterval ?? 300),
 	};
 }

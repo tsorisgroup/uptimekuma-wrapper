@@ -75,6 +75,177 @@ body {
 		var(--banner-background-image) center / cover no-repeat;
 }
 
+.maintenance-banner {
+	display: grid;
+	gap: 12px;
+	margin-bottom: 32px;
+	padding: 18px 24px;
+	border: 1px solid var(--card-border-color);
+	border-radius: 20px;
+	background: var(--surface-color);
+}
+
+.issue-banner {
+	display: grid;
+	gap: 12px;
+	margin-bottom: 32px;
+	padding: 18px 24px;
+	border: 1px solid var(--card-border-color);
+	border-radius: 20px;
+	background: var(--surface-color);
+}
+
+.alert-banner {
+	display: grid;
+	gap: 12px;
+	margin-bottom: 32px;
+	padding: 18px 24px;
+	border: 1px solid var(--card-border-color);
+	border-radius: 20px;
+	background: var(--surface-color);
+}
+
+.maintenance-banner-heading {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--status-maintenance-blue);
+	font-family: var(--secondary-font);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.issue-banner-heading {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--status-red);
+	font-family: var(--secondary-font);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.alert-banner-heading {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--status-yellow);
+	font-family: var(--secondary-font);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.maintenance-banner-heading svg {
+	width: 24px;
+	height: 24px;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.issue-banner-heading svg {
+	width: 24px;
+	height: 24px;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.alert-banner-heading svg {
+	width: 24px;
+	height: 24px;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.maintenance-message + .maintenance-message {
+	padding-top: 12px;
+	border-top: 1px solid var(--table-divider-color);
+}
+
+.issue-message + .issue-message {
+	padding-top: 12px;
+	border-top: 1px solid var(--table-divider-color);
+}
+
+.alert-message + .alert-message {
+	padding-top: 12px;
+	border-top: 1px solid var(--table-divider-color);
+}
+
+.maintenance-message h2 {
+	margin: 0;
+	color: var(--heading-color);
+	font-family: var(--secondary-font);
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.issue-message h2 {
+	margin: 0;
+	color: var(--heading-color);
+	font-family: var(--secondary-font);
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.alert-message h2 {
+	margin: 0;
+	color: var(--heading-color);
+	font-family: var(--secondary-font);
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.maintenance-message p {
+	margin: 6px 0 0;
+	color: var(--heading-color);
+	font-family: var(--secondary-font);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.issue-message p {
+	margin: 6px 0 0;
+	color: var(--heading-color);
+	font-family: var(--secondary-font);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.alert-message p {
+	margin: 6px 0 0;
+	color: var(--heading-color);
+	font-family: var(--secondary-font);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.issue-timestamps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+	margin-top: 8px;
+	color: var(--muted-text-color);
+	font-family: var(--secondary-font);
+	font-size: 12px;
+}
+
+.maintenance-window {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 8px;
+	margin-top: 8px;
+	color: var(--muted-text-color);
+	font-family: var(--secondary-font);
+	font-size: 12px;
+}
+
 .header-inner {
 	display: flex;
 	align-items: center;

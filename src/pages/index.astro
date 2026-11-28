@@ -25,9 +25,11 @@ if (tsorisLogo.protocol !== 'https:') {
 	throw new Error('TSORIS_LOGO_URL must use HTTPS');
 }
 
-const { monitors, refreshIntervalSeconds } = await loadStatusTracking(
+const { monitors, issues, maintenanceMessages, refreshIntervalSeconds } = await loadStatusTracking(
 	env.STATUS_PAGE_API_BASE_URL ?? import.meta.env.STATUS_PAGE_API_BASE_URL,
 );
+const alertIncidents = issues.filter((issue) => issue.style === 'info');
+const issueIncidents = issues.filter((issue) => issue.style !== 'info');
 const hasActiveMaintenance = monitors.some((monitor) => monitor.latest?.status === 3);
 const hasActiveOutage = monitors.some((monitor) => monitor.latest?.status === 0);
 const monitorDisplayNames = new Map([
@@ -62,6 +64,14 @@ function statusLabel(code: number | undefined) {
 	return 'No recent data';
 }
 
+function parseLocalTimestamp(value: string, offset = 'Z') {
+	const normalized = value.replace(' ', 'T');
+	const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(normalized);
+	const date = new Date(hasTimezone ? normalized : `${normalized}${offset}`);
+	if (Number.isNaN(date.getTime())) throw new Error('Status page returned an invalid timestamp');
+	return date.toISOString();
+}
+
 ---
 
 <!doctype html>
@@ -93,6 +103,139 @@ function statusLabel(code: number | undefined) {
 						</div>
 					</header>
 				</div>
+
+				{alertIncidents.length > 0 && (
+					<section class="alert-banner" aria-label="Announcements">
+						<div class="alert-banner-heading">
+							<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+								<path d="M3 11v2a1 1 0 0 0 1 1h3l10 4V6L7 10H4a1 1 0 0 0-1 1Z" />
+								<path d="m7 14 1.3 4.4a1 1 0 0 0 1 .7h2L10 15" />
+								<path d="M20 9a5 5 0 0 1 0 6" />
+							</svg>
+							<span>Announcement</span>
+						</div>
+						{alertIncidents.map((incident) => (
+							<article class="alert-message">
+								<h2>{incident.title}</h2>
+								{incident.content && <p>{incident.content}</p>}
+								{(incident.createdDate || incident.lastUpdatedDate) && (
+									<div class="issue-timestamps">
+										{incident.createdDate && (
+											<span>
+												Created{' '}
+												<time
+													datetime={parseLocalTimestamp(incident.createdDate)}
+													data-local-time
+												>
+													{incident.createdDate} UTC
+												</time>
+											</span>
+										)}
+										{incident.lastUpdatedDate &&
+											incident.lastUpdatedDate !== incident.createdDate && (
+												<span>
+													Last updated{' '}
+													<time
+														datetime={parseLocalTimestamp(incident.lastUpdatedDate)}
+														data-local-time
+													>
+														{incident.lastUpdatedDate} UTC
+													</time>
+												</span>
+											)}
+									</div>
+								)}
+							</article>
+						))}
+					</section>
+				)}
+
+				{issueIncidents.length > 0 && (
+					<section class="issue-banner" aria-label="Incident notices">
+						<div class="issue-banner-heading">
+							<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+								<circle cx="12" cy="12" r="9" />
+								<path d="M12 7.5v5.5" />
+								<circle cx="12" cy="16.5" r="0.9" fill="currentColor" stroke="none" />
+							</svg>
+							<span>Incident</span>
+						</div>
+						{issueIncidents.map((issue) => (
+							<article class="issue-message">
+								<h2>{issue.title}</h2>
+								{issue.content && <p>{issue.content}</p>}
+								{(issue.createdDate || issue.lastUpdatedDate) && (
+									<div class="issue-timestamps">
+										{issue.createdDate && (
+											<span>
+												Created{' '}
+												<time
+													datetime={parseLocalTimestamp(issue.createdDate)}
+													data-local-time
+												>
+													{issue.createdDate} UTC
+												</time>
+											</span>
+										)}
+										{issue.lastUpdatedDate && issue.lastUpdatedDate !== issue.createdDate && (
+											<span>
+												Last updated{' '}
+												<time
+													datetime={parseLocalTimestamp(issue.lastUpdatedDate)}
+													data-local-time
+												>
+													{issue.lastUpdatedDate} UTC
+												</time>
+											</span>
+										)}
+									</div>
+								)}
+							</article>
+						))}
+					</section>
+				)}
+
+				{maintenanceMessages.length > 0 && (
+					<section class="maintenance-banner" aria-label="Maintenance notices">
+						<div class="maintenance-banner-heading">
+							<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+								<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.7-3.7a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.7 3.7Z" />
+							</svg>
+							<span>Maintenance</span>
+						</div>
+						{maintenanceMessages.map((maintenance) => (
+							<article class="maintenance-message">
+								<h2>{maintenance.title}</h2>
+								{maintenance.description && <p>{maintenance.description}</p>}
+								{maintenance.dateRange?.length === 2 &&
+									maintenance.dateRange.every((date) => date.trim().length > 0) && (
+									<div class="maintenance-window">
+										<strong>Maintenance window</strong>
+										<time
+											datetime={parseLocalTimestamp(
+												maintenance.dateRange[0],
+												maintenance.timezoneOffset,
+											)}
+											data-local-time
+										>
+											{maintenance.dateRange[0]} {maintenance.timezoneOffset ?? 'UTC'}
+										</time>
+										<span aria-hidden="true">–</span>
+										<time
+											datetime={parseLocalTimestamp(
+												maintenance.dateRange[1],
+												maintenance.timezoneOffset,
+											)}
+											data-local-time
+										>
+											{maintenance.dateRange[1]} {maintenance.timezoneOffset ?? 'UTC'}
+										</time>
+									</div>
+								)}
+							</article>
+						))}
+					</section>
+				)}
 
 				<div class="status-page-card">
 					<div class="secondary-card">
@@ -182,6 +325,16 @@ function statusLabel(code: number | undefined) {
 					})}`;
 				}
 			}
+
+			document.querySelectorAll<HTMLTimeElement>('[data-local-time]').forEach((time) => {
+				const timestamp = new Date(time.dateTime);
+				if (!Number.isNaN(timestamp.getTime())) {
+					time.textContent = timestamp.toLocaleString([], {
+						dateStyle: 'medium',
+						timeStyle: 'short',
+					});
+				}
+			});
 
 			const dashboard = document.querySelector<HTMLElement>('.status-dashboard');
 			const refreshSeconds = Number(dashboard?.dataset.refreshSeconds);
