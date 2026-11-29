@@ -52,10 +52,24 @@ body {
 }
 
 .brand-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 	padding-top: 32px;
 	margin-bottom: 32px;
 }
 
+.help-center-link {
+	color: var(--primary-color);
+	font-family: var(--primary-font);
+	letter-spacing: 0.04em;
+	font-size: 16px;
+	font-weight: 500;
+	text-decoration: none;
+}
+.help-center-link:hover {
+	color: mix(var(--primary-color), var(--text-color), 50%);
+}
 .hero-stack > header {
 	position: sticky;
 	top: 16px;
