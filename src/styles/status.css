@@ -61,10 +61,9 @@ body {
 
 .help-center-link {
 	color: var(--primary-color);
-	font-family: var(--primary-font);
-	letter-spacing: 0.04em;
-	font-size: 16px;
-	font-weight: 500;
+	font-family: var(--secondary-font);
+	font-size: 15px;
+	font-weight: 400;
 	text-decoration: none;
 }
 .help-center-link:hover {
@@ -83,7 +82,7 @@ body {
 	box-sizing: border-box;
 	padding: 0 24px;
 	border: 1px solid var(--card-border-color);
-	border-radius: 20px;
+	border-radius: 15px;
 	background:
 		linear-gradient(var(--hero-overlay-color), var(--hero-overlay-color)),
 		var(--banner-background-image) center / cover no-repeat;
@@ -95,7 +94,7 @@ body {
 	margin-bottom: 32px;
 	padding: 18px 24px;
 	border: 1px solid var(--card-border-color);
-	border-radius: 20px;
+	border-radius: 15px;
 	background: var(--surface-color);
 }
 
@@ -105,7 +104,7 @@ body {
 	margin-bottom: 32px;
 	padding: 18px 24px;
 	border: 1px solid var(--card-border-color);
-	border-radius: 20px;
+	border-radius: 15px;
 	background: var(--surface-color);
 }
 
@@ -115,7 +114,7 @@ body {
 	margin-bottom: 32px;
 	padding: 18px 24px;
 	border: 1px solid var(--card-border-color);
-	border-radius: 20px;
+	border-radius: 15px;
 	background: var(--surface-color);
 }
 
@@ -291,7 +290,7 @@ body {
 	min-height: 100%;
 	padding: 24px 24px 36px;
 	border: 1px solid var(--card-border-color);
-	border-radius: 20px;
+	border-radius: 15px;
 	box-sizing: border-box;
 	background: var(--surface-color);
 }

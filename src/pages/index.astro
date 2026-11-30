@@ -25,9 +25,16 @@ if (tsorisLogo.protocol !== 'https:') {
 	throw new Error('TSORIS_LOGO_URL must use HTTPS');
 }
 
-const { monitors, issues, maintenanceMessages, refreshIntervalSeconds } = await loadStatusTracking(
+const statusTracking = await loadStatusTracking(
 	env.STATUS_PAGE_API_BASE_URL ?? import.meta.env.STATUS_PAGE_API_BASE_URL,
-);
+).catch((error) => {
+	console.error('Unable to load status tracking', error);
+	return undefined;
+});
+const monitors = statusTracking?.monitors ?? [];
+const issues = statusTracking?.issues ?? [];
+const maintenanceMessages = statusTracking?.maintenanceMessages ?? [];
+const refreshIntervalSeconds = statusTracking?.refreshIntervalSeconds ?? 300;
 const alertIncidents = issues.filter((issue) => issue.style === 'info');
 const issueIncidents = issues.filter((issue) => issue.style !== 'info');
 const hasActiveMaintenance = monitors.some((monitor) => monitor.latest?.status === 3);
@@ -90,6 +97,7 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 		<title>System Status | Tsoris</title>
 	</head>
 	<body>
+		{statusTracking ? (
 		<div class="page-contents">
 			<div class="status-layout">
 				<div class="brand-row">
@@ -317,6 +325,12 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 				Last updated
 			</time>
 		</div>
+		) : (
+			<>
+				<h1>Could not fetch status from serber</h1>
+				<p>Could not fetch status from serber</p>
+			</>
+		)}
 		<script>
 			const updatedAt = document.querySelector<HTMLTimeElement>('#status-updated-at');
 			if (updatedAt) {
