@@ -1,20 +1,11 @@
 ---
 import '../styles/status.css';
 import { env } from 'cloudflare:workers';
+import bannerBackgroundImage from '../lib/background.jpg';
 import { loadStatusTracking } from '../lib/status-tracking.js';
 
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'no-store, max-age=0');
-
-const bannerBackgroundImageUrl =
-	env.BANNER_BACKGROUND_IMAGE_URL ?? import.meta.env.BANNER_BACKGROUND_IMAGE_URL;
-if (!bannerBackgroundImageUrl?.trim()) {
-	throw new Error('BANNER_BACKGROUND_IMAGE_URL must be set in the environment');
-}
-const bannerBackgroundImage = new URL(bannerBackgroundImageUrl);
-if (bannerBackgroundImage.protocol !== 'https:') {
-	throw new Error('BANNER_BACKGROUND_IMAGE_URL must use HTTPS');
-}
 
 const tsorisLogoUrl = env.TSORIS_LOGO_URL ?? import.meta.env.TSORIS_LOGO_URL;
 if (!tsorisLogoUrl?.trim()) {
@@ -107,7 +98,7 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 					<a class="help-center-link" href="https://tsorisgroup.com/help">Help Center</a>
 				</div>
 				<div class="hero-stack">
-					<header style={`--banner-background-image: url("${bannerBackgroundImage.href}")`}>
+					<header style={`--banner-background-image: url("${bannerBackgroundImage.src}")`}>
 						<div class="header-inner">
 							<div class="tagline">
 								<h1>System Status</h1>
@@ -119,11 +110,6 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 				{alertIncidents.length > 0 && (
 					<section class="alert-banner" aria-label="Announcements">
 						<div class="alert-banner-heading">
-							<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<path d="M3 11v2a1 1 0 0 0 1 1h3l10 4V6L7 10H4a1 1 0 0 0-1 1Z" />
-								<path d="m7 14 1.3 4.4a1 1 0 0 0 1 .7h2L10 15" />
-								<path d="M20 9a5 5 0 0 1 0 6" />
-							</svg>
 							<span>Announcement</span>
 						</div>
 						{alertIncidents.map((incident) => (
@@ -134,7 +120,7 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 									<div class="issue-timestamps">
 										{incident.createdDate && (
 											<span>
-												Created{' '}
+												Posted{' '}
 												<time
 													datetime={parseLocalTimestamp(incident.createdDate)}
 													data-local-time
@@ -146,7 +132,7 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 										{incident.lastUpdatedDate &&
 											incident.lastUpdatedDate !== incident.createdDate && (
 												<span>
-													Last updated{' '}
+													Updated{' '}
 													<time
 														datetime={parseLocalTimestamp(incident.lastUpdatedDate)}
 														data-local-time
@@ -165,11 +151,6 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 				{issueIncidents.length > 0 && (
 					<section class="issue-banner" aria-label="Incident notices">
 						<div class="issue-banner-heading">
-							<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<circle cx="12" cy="12" r="9" />
-								<path d="M12 7.5v5.5" />
-								<circle cx="12" cy="16.5" r="0.9" fill="currentColor" stroke="none" />
-							</svg>
 							<span>Incident</span>
 						</div>
 						{issueIncidents.map((issue) => (
@@ -180,7 +161,7 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 									<div class="issue-timestamps">
 										{issue.createdDate && (
 											<span>
-												Created{' '}
+												Posted{' '}
 												<time
 													datetime={parseLocalTimestamp(issue.createdDate)}
 													data-local-time
@@ -191,7 +172,7 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 										)}
 										{issue.lastUpdatedDate && issue.lastUpdatedDate !== issue.createdDate && (
 											<span>
-												Last updated{' '}
+												Updated{' '}
 												<time
 													datetime={parseLocalTimestamp(issue.lastUpdatedDate)}
 													data-local-time
@@ -210,9 +191,6 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 				{maintenanceMessages.length > 0 && (
 					<section class="maintenance-banner" aria-label="Maintenance notices">
 						<div class="maintenance-banner-heading">
-							<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.7-3.7a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.7 3.7Z" />
-							</svg>
 							<span>Maintenance</span>
 						</div>
 						{maintenanceMessages.map((maintenance) => (
@@ -221,7 +199,8 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 								{maintenance.description && <p>{maintenance.description}</p>}
 								{maintenance.dateRange?.length === 2 &&
 									maintenance.dateRange.every((date) => date.trim().length > 0) && (
-									<div class="maintenance-window">
+									<div class="maintenance-window" data-maintenance-window>
+										<span class="maintenance-window-label">Scheduled</span>
 										<time
 											datetime={parseLocalTimestamp(
 												maintenance.dateRange[0],
@@ -351,6 +330,53 @@ function parseLocalTimestamp(value: string, offset = 'Z') {
 						timeStyle: 'short',
 					});
 				}
+			});
+
+			document.querySelectorAll<HTMLElement>('[data-maintenance-window]').forEach((windowElement) => {
+				const [startTime, endTime] = windowElement.querySelectorAll<HTMLTimeElement>('time');
+				const start = new Date(startTime?.dateTime ?? '');
+				const end = new Date(endTime?.dateTime ?? '');
+				const now = new Date();
+				if (
+					!startTime ||
+					!endTime ||
+					Number.isNaN(start.getTime()) ||
+					Number.isNaN(end.getTime()) ||
+					now < start ||
+					now >= end
+				) {
+					return;
+				}
+
+				const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+				const endDay = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+				const daysUntilEnd = Math.round((endDay.getTime() - today.getTime()) / 86_400_000);
+				const timeLabel = end.toLocaleTimeString([], {
+					hour: 'numeric',
+					minute: '2-digit',
+				});
+				let endLabel: string;
+
+				if (daysUntilEnd === 0) {
+					endLabel = `${timeLabel} ${end.getHours() >= 17 ? 'tonight' : 'today'}`;
+				} else if (daysUntilEnd === 1) {
+					endLabel = `${timeLabel} tomorrow`;
+				} else if (daysUntilEnd < 7) {
+					endLabel = `${timeLabel} ${end.toLocaleDateString([], { weekday: 'long' })}`;
+				} else {
+					endLabel = `${end.toLocaleDateString([], {
+						month: 'short',
+						day: 'numeric',
+						year: 'numeric',
+					})} at ${timeLabel}`;
+				}
+
+				const label = windowElement.querySelector<HTMLElement>('.maintenance-window-label');
+				const separator = windowElement.querySelector<HTMLElement>('[aria-hidden="true"]');
+				if (label) label.textContent = 'Now until';
+				startTime.hidden = true;
+				if (separator) separator.hidden = true;
+				endTime.textContent = endLabel;
 			});
 
 			const dashboard = document.querySelector<HTMLElement>('.status-dashboard');

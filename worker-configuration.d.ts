@@ -4,7 +4,6 @@
 interface __BaseEnv_Env {
 	ASSETS: Fetcher;
 	STATUS_PAGE_API_BASE_URL: string;
-	BANNER_BACKGROUND_IMAGE_URL: string;
 	TSORIS_LOGO_URL: string;
 }
 declare namespace Cloudflare {
